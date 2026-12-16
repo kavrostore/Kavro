@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KAVRO</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:sans-serif;background:#0d0e11;color:#f5f5f7;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#15171c;border-radius:12px;margin-bottom:24px}
+.brand{color:#e5b869;font-weight:800;font-size:22px;letter-spacing:3px}.btn{background:#e5b869;color:#111;border:0;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;margin-inline-start:6px}
+.btn-dark{background:#232730;color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{background:#15171c;border:1px solid #262a34;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;height:200px;object-fit:cover}.card-b{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.price{color:#e5b869;font-weight:700}.row{display:flex;gap:6px;flex-wrap:wrap}.chip{padding:3px 8px;border:1px solid #333;border-radius:6px;font-size:12px;cursor:pointer}
+.sel{border-color:#e5b869;color:#e5b869}.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.open{display:flex}.box{background:#15171c;border:1px solid #2d323e;border-radius:12px;padding:20px;width:min(520px,100%);max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+input,select{width:100%;padding:8px;border-radius:8px;border:1px solid #333;background:#1d2027;color:#fff}.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;background:#1d2027;border-radius:8px;font-size:13px}
+</style></head><body><header><div class="brand">KAVRO</div><div>
+<button class="btn btn-dark" onclick="toggleLang()">EN/AR</button>
+<button class="btn" onclick="openCart()"><span id="lCart">السلة</span> (<span id="cnt">0</span>)</button>
+<button class="btn btn-dark" onclick="openAdmin()">Admin</button></div></header>
+<div class="grid" id="grid"></div>
+<div class="modal" id="cartM"><div class="box"><h3 id="lCartT">السلة</h3><div id="cartList"></div><strong id="subT"></strong>
+<input id="cName" placeholder="الاسم"><input id="cPhone" placeholder="رقم واتساب"><input id="cAddr" placeholder="العنوان">
+<select id="cGov"><option value="65">القاهرة والجيزة (65 ج.م)</option><option value="85">باقي المحافظات (85 ج.م)</option></select>
+<button class="btn" onclick="checkout()">إرسال الطلب واتساب</button><button class="btn btn-dark" onclick="closeM('cartM')">إغلاق</button></div></div>
+<div class="modal" id="loginM"><div class="box"><h3>دخول الأدمن</h3>
+<input id="aEmail" value="admin@kavro.store"><input id="aPass" type="password" placeholder="KAVRO2026">
+<button class="btn" onclick="login()">دخول</button><button class="btn btn-dark" onclick="closeM('loginM')">إغلاق</button></div></div>
+<div class="modal" id="adminM"><div class="box"><h3>لوحة KAVRO</h3>
+<input id="pName" placeholder="اسم المنتج"><input id="pPrice" type="number" placeholder="السعر">
+<input id="pImg" value="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=700&q=80">
+<button class="btn" onclick="addP()">إضافة منتج</button><div id="admProds"></div><h4>الطلبات</h4><div id="admOrders"></div>
+<button class="btn btn-dark" onclick="closeM('adminM')">إغلاق</button></div></div>
+<script>
+const K={p:'kvr_p',o:'kvr_o',wa:'kvr_wa'};let lang='ar',cart=[],sel={};
+const defP=[{id:1,ar:'هودي KAVRO ثقيل',en:'KAVRO Heavy Hoodie',price:1250,sizes:['S','M','L','XL'],colors:['أسود','رمادي'],img:'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=700&q=80'},
+{id:2,ar:'تيشيرت أوفر سايز',en:'KAVRO Oversized Tee',price:690,sizes:['M','L','XL'],colors:['أبيض','أسود'],img:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80'}];
+const get=(k,d)=>JSON.parse(localStorage.getItem(k)||'null')||d,set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let prods=get(K.p,defP),orders=get(K.o,[]),wa=get(K.wa,'201000000000');
+function toggleLang(){lang=lang==='ar'?'en':'ar';document.documentElement.dir=lang==='ar'?'rtl':'ltr';draw();}
+function pick(id,k,v){sel[id]={...(sel[id]||{}),[k]:v};draw();}
+function draw(){const g=document.getElementById('grid');g.innerHTML=prods.map(p=>{const s=sel[p.id]||{size:p.sizes[0],color:p.colors[0]};
+return`<div class="card"><img src="${p.img}"><div class="card-b"><strong>${lang==='ar'?p.ar:p.en}</strong><span class="price">${p.price} ${lang==='ar'?'ج.م':'EGP'}</span>
+<div class="row">${p.sizes.map(x=>`<span class="chip ${s.size===x?'sel':''}" onclick="pick(${p.id},'size','${x}')">${x}</span>`).join('')}</div>
+<div class="row">${p.colors.map(x=>`<span class="chip ${s.color===x?'sel':''}" onclick="pick(${p.id},'color','${x}')">${x}</span>`).join('')}</div>
+<button class="btn" onclick="addC(${p.id})">${lang==='ar'?'أضف للسلة':'Add'}</button></div></div>`}).join('');
+document.getElementById('cnt').textContent=cart.reduce((a,b)=>a+b.q,0);}
+function addC(id){const p=prods.find(x=>x.id===id),s=sel[id]||{size:p.sizes[0],color:p.colors[0]};
+const f=cart.find(x=>x.id===id&&x.size===s.size&&x.color===s.color);f?f.q++:cart.push({...p,size:s.size,color:s.color,q:1});draw();}
+function openCart(){const sub=cart.reduce((a,b)=>a+b.price*b.q,0);
+document.getElementById('cartList').innerHTML=cart.map((x,i)=>`<div class="item"><span>${x.ar} (${x.size}/${x.color}) ×${x.q}</span><button class="btn btn-dark" onclick="cart.splice(${i},1);openCart();draw()">✕</button></div>`).join('')||'السلة فارغة';
+document.getElementById('subT').textContent='المجموع: '+sub+' ج.م';document.getElementById('cartM').classList.add('open');}
+function checkout(){if(!cart.length)return;const ship=+document.getElementById('cGov').value,sub=cart.reduce((a,b)=>a+b.price*b.q,0);
+const ord={id:'KVR-'+Date.now().toString().slice(-5),name:cName.value,phone:cPhone.value,addr:cAddr.value,total:sub+ship,items:cart};
+orders.unshift(ord);set(K.o,orders);const txt=`طلب ${ord.id} - ${ord.name} (${ord.phone})\n${ord.addr}\n`+cart.map(x=>`- ${x.ar} [${x.size}/${x.color}] ×${x.q}`).join('\n')+`\nالإجمالي: ${ord.total} ج.م`;
+if(wa)window.open(`https://wa.me/${wa}?text=${encodeURIComponent(txt)}`,'_blank');cart=[];draw();closeM('cartM');}
+function openAdmin(){document.getElementById('loginM').classList.add('open');}
+function login(){if(aEmail.value==='admin@kavro.store'&&aPass.value==='KAVRO2026'){closeM('loginM');document.getElementById('adminM').classList.add('open');renderAdm();}else alert('بيانات خاطئة');}
+function addP(){if(!pName.value||!pPrice.value)return;prods.unshift({id:Date.now(),ar:pName.value,en:pName.value,price:+pPrice.value,sizes:['S','M','L','XL'],colors:['أسود'],img:pImg.value});set(K.p,prods);draw();renderAdm();}
+function delP(id){prods=prods.filter(x=>x.id!==id);set(K.p,prods);draw();renderAdm();}
+function renderAdm(){admProds.innerHTML=prods.map(p=>`<div class="item"><span>${p.ar} - ${p.price} ج.م</span><button class="btn btn-dark" onclick="delP(${p.id})">حذف</button></div>`).join('');
+admOrders.innerHTML=orders.map(o=>`<div class="item"><span>${o.id} | ${o.name} | ${o.total} ج.م</span></div>`).join('')||'لا توجد طلبات';}
+function closeM(id){document.getElementById(id).classList.remove('open');}draw();
+</script></body></html>
